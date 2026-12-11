@@ -12,9 +12,17 @@ class TimestampedModel(models.Model):
 
 
 class GPU(TimestampedModel):
+    class Tier(models.TextChoices):
+        ENTRY = "entry", "Entry-level"
+        MID = "mid", "Mid-range"
+        HIGH = "high", "High-end"
+        ENTHUSIAST = "enthusiast", "Enthusiast"
+
     name = models.CharField(max_length=160, unique=True)
     manufacturer = models.CharField(max_length=80)
     architecture = models.CharField(max_length=120, blank=True)
+    performance_tier = models.CharField(max_length=12, choices=Tier.choices, blank=True, default="")
+    vram_gb = models.PositiveSmallIntegerField(null=True, blank=True)
     notes = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
 

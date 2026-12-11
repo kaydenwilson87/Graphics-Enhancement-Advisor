@@ -14,6 +14,7 @@ from .compatibility_sync import RESOLUTIONS, sync_game_compatibility
 from .models import Compatibility, Game, GPU, GlobalAIUsage, ResearchEvidence, SavedComparison, Technology, UserAIUsage
 from .permissions import ReadOnlyOrStaff
 from .recommendations import recommend
+from .settings_advice import build_settings_advice
 from .serializers import (
     CompatibilitySerializer,
     AccountRegistrationSerializer,
@@ -22,6 +23,7 @@ from .serializers import (
     RecommendationRequestSerializer,
     ResearchEvidenceSerializer,
     SavedComparisonSerializer,
+    SettingsRecommendationRequestSerializer,
     TechnologySerializer,
 )
 
@@ -106,6 +108,34 @@ class RecommendationView(generics.GenericAPIView):
         }
         return Response(result)
 
+class SettingsRecommendationView(generics.GenericAPIView):
+    """Recommends in-game settings (FPS limit, anti-aliasing, upscaler mode and more) for a GPU, game and display."""
+    serializer_class = SettingsRecommendationRequestSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        values = serializer.validated_data
+        gpu = get_object_or_404(GPU, pk=values["gpu_id"], is_active=True)
+        game = get_object_or_404(Game, pk=values["game_id"], is_active=True)
+        upscaler = recommend(gpu=gpu, game=game, resolution=values["resolution"], preference=values["preference"])
+        advice = build_settings_advice(
+            gpu=gpu, resolution=values["resolution"], preference=values["preference"],
+            refresh_rate=values["refresh_rate"], adaptive_sync=values["adaptive_sync"], recommendation=upscaler,
+        )
+        return Response({
+            "context": {
+                "gpu": gpu.name, "game": game.name, "resolution": values["resolution"],
+                "preference": values["preference"], "refresh_rate": values["refresh_rate"],
+                "adaptive_sync": values["adaptive_sync"],
+            },
+            "upscaler": {
+                "recommendation": upscaler["recommendation"],
+                "recommendation_name": upscaler["recommendation_name"],
+                "confidence": upscaler["confidence"],
+            },
+            **advice,
+        })
 
 class AccountRegistrationView(generics.GenericAPIView):
     serializer_class = AccountRegistrationSerializer

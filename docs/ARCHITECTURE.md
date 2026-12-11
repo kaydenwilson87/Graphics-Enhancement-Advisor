@@ -68,6 +68,24 @@ sequenceDiagram
 The result is **explainable**: every option carries its evidence and sources. When there is no scored evidence the
 server says so instead of guessing.
 
+## How in-game settings advice is produced
+
+```mermaid
+sequenceDiagram
+    participant App as Android app
+    participant API as Django API
+    participant Rules as settings_advice.py
+    App->>API: POST /settings-recommendations/ (gpu, game, resolution, preference, refresh rate, adaptive sync)
+    API->>API: Run the normal upscaler recommendation
+    API->>Rules: GPU tier and VRAM, resolution, preference, monitor, recommended upscaler
+    Rules-->>API: Seven settings, each with a value, a reason, a confidence label and sources
+    API-->>App: Settings list, limitations, method and disclaimer
+```
+
+The rules live in one Django-free module, so they run in fast unit tests. Each setting is labelled **documented**
+(backed by a published source that is listed with it) or **rule of thumb** (a general heuristic of this project).
+GPUs carry a performance tier and a VRAM size, which the rules use.
+
 ## Data model
 
 ```mermaid
@@ -85,6 +103,8 @@ erDiagram
         string name
         string manufacturer
         string architecture
+        string performance_tier
+        int vram_gb
     }
     GAME {
         string name

@@ -115,6 +115,7 @@ All paths are under `/api/v1/`.
 | Current user and admin flag | `GET auth/me/` |
 | GPUs and games | `GET gpus/`, `GET games/` (staff only: `POST`, `PUT`, `DELETE`) |
 | Recommendation | `POST recommendations/` with `gpu_id`, `game_id`, `resolution`, `preference` |
+| In-game settings advice | `POST settings-recommendations/` with the same fields plus `refresh_rate` and `adaptive_sync` |
 | Saved comparisons | `GET`, `POST saved-comparisons/`, `PUT`, `DELETE saved-comparisons/<id>/` |
 
 The backend's own [README](backend/Graphics-enhancement-advisor-backend/README.md) has more detail, and
@@ -124,7 +125,7 @@ The backend's own [README](backend/Graphics-enhancement-advisor-backend/README.m
 
 Planned next, in order:
 
-1. Recommendations for **in-game settings** (FPS cap, anti-aliasing and more), not only the upscaler.
+1. Recommendations for **in-game settings** (FPS cap, anti-aliasing and more), not only the upscaler. *Backend done, app screens in progress.*
 2. A richer **profile** with saved hardware ("My PC") and history.
 3. A grounded **AI assistant** that answers questions using the project's own data.
 4. A **Windows companion** that reads hardware specs automatically.

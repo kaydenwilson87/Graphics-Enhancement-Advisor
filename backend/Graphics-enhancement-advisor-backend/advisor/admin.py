@@ -5,8 +5,8 @@ from .models import Compatibility, Game, GPU, ResearchEvidence, Technology
 
 @admin.register(GPU)
 class GPUAdmin(admin.ModelAdmin):
-    list_display = ("name", "manufacturer", "architecture", "is_active")
-    list_filter = ("manufacturer", "is_active")
+    list_display = ("name", "manufacturer", "architecture", "performance_tier", "vram_gb", "is_active")
+    list_filter = ("manufacturer", "performance_tier", "is_active")
     search_fields = ("name", "architecture")
 
 
