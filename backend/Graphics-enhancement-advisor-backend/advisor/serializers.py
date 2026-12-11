@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 
 from .models import Compatibility, Game, GPU, ResearchEvidence, SavedComparison, Technology
-
+from .settings_advice import VALID_REFRESH_RATES
 
 class GPUSerializer(serializers.ModelSerializer):
     supported_technologies = serializers.SerializerMethodField()
@@ -15,6 +15,11 @@ class GPUSerializer(serializers.ModelSerializer):
     def get_supported_technologies(self, obj):
         return list(obj.compatibilities.filter(status="supported", is_verified=True, technology__is_active=True)
                     .values_list("technology__key", flat=True).distinct())
+
+    def validate_vram_gb(self, value):
+        if value is not None and not 1 <= value <= 64:
+            raise serializers.ValidationError("VRAM must be between 1 and 64 GB.")
+        return value
 
 
 class GameSerializer(serializers.ModelSerializer):
@@ -71,6 +76,9 @@ class RecommendationRequestSerializer(serializers.Serializer):
     resolution = serializers.ChoiceField(choices=Compatibility.Resolution.choices)
     preference = serializers.ChoiceField(choices=ResearchEvidence.Preference.choices, default="balanced")
 
+class SettingsRecommendationRequestSerializer(RecommendationRequestSerializer):
+    refresh_rate = serializers.ChoiceField(choices=VALID_REFRESH_RATES, default=60)
+    adaptive_sync = serializers.BooleanField(default=False)
 
 class AccountRegistrationSerializer(serializers.Serializer):
     email = serializers.EmailField()

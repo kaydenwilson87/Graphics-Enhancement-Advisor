@@ -15,6 +15,7 @@ from advisor.views import (
     RecommendationExplanationView,
     ResearchEvidenceViewSet,
     SavedComparisonViewSet,
+    SettingsRecommendationView,
     TechnologyViewSet,
 )
 
@@ -44,5 +45,6 @@ urlpatterns = [
     path("api/v1/auth/me/", CurrentAccountView.as_view(), name="current-account"),
     path("api/v1/recommendations/", RecommendationView.as_view(), name="recommendation"),
     path("api/v1/recommendations/explain/", RecommendationExplanationView.as_view(), name="recommendation-explanation"),
+    path("api/v1/settings-recommendations/", SettingsRecommendationView.as_view(), name="settings-recommendation"),
     path("api/v1/", include(router.urls)),
 ]

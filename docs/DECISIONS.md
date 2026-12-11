@@ -30,3 +30,10 @@ shows a Retry button. Moving to a paid always-on instance is the production path
 ## 7. AI features stay on the server (planned)
 Any chatbot will run through the API, never inside the app, so provider keys cannot be extracted from the APK. Answers
 will be grounded in the project's own database to avoid invented settings.
+
+## 8. Transparent, rule-based settings advice
+In-game settings advice (FPS limit, upscaler mode, anti-aliasing and more) is produced by explicit rules, not a model and
+not per-game benchmark numbers, which are copyrighted and change with every patch. Every setting is labeled.
+**documented** (with its sources) or **rule of thumb**, so the app never presents a heuristic as a measurement. The rules
+are pure Python with no Django dependency, so they have fast tests. Cost: advice is general, not tuned per game. Future
+work: let admins store game-specific notes and overrides.
